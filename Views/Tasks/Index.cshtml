@@ -1,0 +1,60 @@
+@model List<TaskItem>
+@{
+    ViewData["Title"] = "My Tasks";
+    var total = Model.Count;
+    var done = Model.Count(t => t.IsDone);
+    var percent = total == 0 ? 0 : done * 100 / total;
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+
+        <h1 class="app-title text-center">My Cute Tasks</h1>
+        <p class="text-center subtitle">one little step at a time 🌷</p>
+
+        <div class="cute-card">
+
+            <!-- progress -->
+            <div class="progress-wrap">
+                <div class="d-flex justify-content-between small fw-bold mb-1">
+                    <span>@(done == total && total > 0 ? "All done! 🎉" : "Progress")</span>
+                    <span>@done / @total</span>
+                </div>
+                <div class="cute-progress">
+                    <div class="cute-progress-bar" style="width:@percent%"></div>
+                </div>
+            </div>
+
+            <!-- add form -->
+            <form asp-action="Add" method="post" class="add-form">
+                <input type="text" name="title" class="cute-input" placeholder="Add a new task… ✏️" required maxlength="100" autocomplete="off" />
+                <button class="cute-add" type="submit" aria-label="Add task">＋</button>
+            </form>
+
+            @if (!Model.Any())
+            {
+                <div class="empty">
+                    <div class="empty-emoji">🐰</div>
+                    <p>No tasks yet!<br />Add one above to get started.</p>
+                </div>
+            }
+
+            <ul class="task-list">
+                @foreach (var task in Model)
+                {
+                    <li class="task-item @(task.IsDone ? "is-done" : "")">
+                        <form asp-action="Toggle" asp-route-id="@task.Id" method="post" class="task-main">
+                            <button type="submit" class="task-btn">
+                                <span class="bubble">@(task.IsDone ? "✓" : "")</span>
+                                <span class="task-title">@task.Title</span>
+                            </button>
+                        </form>
+                        <form asp-action="Delete" asp-route-id="@task.Id" method="post">
+                            <button type="submit" class="trash" aria-label="Delete task">🗑️</button>
+                        </form>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
